@@ -1,110 +1,308 @@
+/* Assets Management */
+
 .asset-management-container {
-    display: flex;
-    min-height: 100vh;
-    background-color: #f0f4fc;
-    font-family: Arial, sans-serif;
-  }
-  
- 
-  .sidebar {
-    width: 20%;
-    background-color: #d9e7f7;
-    display: flex;
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--am-bg);
+  color: var(--am-text);
+  box-sizing: border-box;
+}
+
+.asset-management-container *,
+.asset-management-container *::before,
+.asset-management-container *::after {
+  box-sizing: border-box;
+}
+
+/* Sidebar Navigation */
+.asset-management-container .sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background-color: var(--am-surface);
+  border-right: 1px solid var(--am-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 20px 12px;
+}
+
+.asset-management-container .sidebar button {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  border-radius: var(--am-radius-sm, 5px);
+  background-color: transparent;
+  color: var(--am-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.asset-management-container .sidebar button:hover {
+  background-color: var(--am-surface-2);
+  color: var(--am-text);
+}
+
+.asset-management-container .sidebar button.active {
+  background-color: var(--am-primary-soft);
+  color: var(--am-primary);
+  font-weight: 600;
+  border-left-color: var(--am-primary);
+  border-radius: 0 var(--am-radius-sm, 5px) var(--am-radius-sm, 5px) 0;
+}
+
+.asset-management-container .sidebar button:focus-visible {
+  outline: 2px solid var(--am-primary);
+  outline-offset: 2px;
+}
+
+/* Main Content Area */
+.asset-management-container .main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Surface Panels */
+.asset-management-container .add-asset-form,
+.asset-management-container .display-assets {
+  background-color: var(--am-surface);
+  border: 1px solid var(--am-border);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: none;
+  padding: 24px 28px;
+}
+
+.asset-management-container .add-asset-form {
+  width: 100%;
+  max-width: 800px;
+}
+
+.asset-management-container .add-asset-form h2,
+.asset-management-container .display-assets h2 {
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--am-border);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--am-text);
+}
+
+/* Alert Banners */
+.asset-management-container .form-error,
+.asset-management-container .form-success {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--am-radius-sm, 5px);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  border: 1px solid transparent;
+}
+
+.asset-management-container .form-error {
+  color: var(--am-danger);
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.asset-management-container .form-success {
+  color: var(--am-success);
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+/* Form Layout & Controls */
+.asset-management-container .add-asset-form form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.asset-management-container .add-asset-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--am-text);
+}
+
+.asset-management-container .add-asset-form input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  color: var(--am-text);
+  background-color: var(--am-surface);
+  border: 1px solid var(--am-border-strong, var(--am-border));
+  border-radius: var(--am-radius-sm, 5px);
+  transition: border-color 0.12s ease;
+}
+
+.asset-management-container .add-asset-form input:hover {
+  border-color: var(--am-text-muted);
+}
+
+.asset-management-container .add-asset-form input:focus {
+  outline: none;
+  border-color: var(--am-primary);
+  box-shadow: 0 0 0 2px var(--am-primary-soft);
+}
+
+.asset-management-container .add-asset-form button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+  padding: 8px 20px;
+  min-width: 140px;
+  background-color: var(--am-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  border: 1px solid var(--am-primary);
+  border-radius: var(--am-radius-sm, 5px);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.asset-management-container .add-asset-form button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--am-primary-hover);
+  border-color: var(--am-primary-hover);
+}
+
+.asset-management-container .add-asset-form button[type="submit"]:focus-visible {
+  outline: 2px solid var(--am-primary);
+  outline-offset: 2px;
+}
+
+.asset-management-container .add-asset-form button[type="submit"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Loading & Empty States */
+.asset-management-container .display-assets > p:not(.form-error):not(.form-success) {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--am-text-muted);
+  font-size: 0.875rem;
+  background-color: var(--am-bg);
+  border: 1px solid var(--am-border);
+  border-radius: var(--am-radius-sm, 5px);
+}
+
+/* Data Table */
+.asset-management-container .display-assets .table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--am-border);
+  border-radius: var(--am-radius, 6px);
+  background-color: var(--am-surface);
+}
+
+.asset-management-container .display-assets table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.asset-management-container .display-assets th,
+.asset-management-container .display-assets td {
+  padding: 9px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--am-border);
+}
+
+.asset-management-container .display-assets th {
+  background-color: var(--am-surface-2);
+  color: var(--am-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.asset-management-container .display-assets td {
+  color: var(--am-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-management-container .display-assets tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.asset-management-container .display-assets tbody tr:hover {
+  background-color: var(--am-surface-2);
+}
+
+/* Responsive Layout (< 768px) */
+@media (max-width: 768px) {
+  .asset-management-container {
     flex-direction: column;
-    align-items: center;
-    padding: 20px 0;
-    border-right: 1px solid #ccc;
   }
-  
-  .sidebar button {
-    width: 90%;
-    padding: 10px;
-    margin: 10px 0;
-    border: none;
-    background-color: #e7f1ff;
-    color: #333;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 5px;
-    text-align: center;
-  }
-  
-  .sidebar button.active {
-    background-color: #007bff;
-    color: #fff;
-  }
-  
-  .sidebar button:hover {
-    background-color: #0056b3;
-    color: #fff;
-  }
-  
-  
-  .main-content {
-    flex: 1;
-    padding: 20px;
-  }
-  
-  .add-asset-form,
-  .display-assets {
-    background-color: #ffffff;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  }
-  
-  .add-asset-form form {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-  
-  .add-asset-form label {
-    display: flex;
-    flex-direction: column;
-    font-size: 14px;
-    color: #555;
-  }
-  
-  .add-asset-form input {
-    padding: 8px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-  }
-  
-  .add-asset-form button {
-    padding: 10px;
-    background-color: #007bff;
-    color: #fff;
-    font-size: 16px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  
-  .add-asset-form button:hover {
-    background-color: #0056b3;
-  }
-  
-  .display-assets .table-wrapper {
+
+  .asset-management-container .sidebar {
     width: 100%;
+    flex-direction: row;
+    border-right: none;
+    border-bottom: 1px solid var(--am-border);
+    padding: 8px 12px;
+    gap: 6px;
     overflow-x: auto;
   }
 
-  .display-assets table {
+  .asset-management-container .sidebar button {
+    flex: 1;
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .asset-management-container .sidebar button.active {
+    border-left-color: transparent;
+    border-bottom-color: var(--am-primary);
+    border-radius: var(--am-radius-sm, 5px) var(--am-radius-sm, 5px) 0 0;
+  }
+
+  .asset-management-container .main-content {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .asset-management-container .add-asset-form,
+  .asset-management-container .display-assets {
+    padding: 18px 16px;
+  }
+
+  .asset-management-container .add-asset-form h2,
+  .asset-management-container .display-assets h2 {
+    font-size: 1.0625rem;
+    margin-bottom: 14px;
+  }
+
+  .asset-management-container .add-asset-form form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .asset-management-container .add-asset-form button[type="submit"] {
     width: 100%;
-    border-collapse: collapse;
+    justify-self: stretch;
   }
-  
-  .display-assets th,
-  .display-assets td {
-    padding: 10px;
-    border: 1px solid #ccc;
-    text-align: left;
-  }
-  
-  .display-assets th {
-    background-color: #f8f9fc;
-  }
-  
+}

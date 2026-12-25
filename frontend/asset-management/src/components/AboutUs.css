@@ -1,127 +1,166 @@
-/* Container styles */
+/* About Us — Clean Flat Corporate UI */
+
 .aboutus-container {
-  max-width: 1100px;
-  margin: 40px auto;
-  padding: 32px;
-  background: #fff;
-  border-radius: 18px;
-  box-shadow: 0 8px 32px rgba(60, 60, 120, 0.12);
-  font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+  max-width: 1080px;
+  margin: 1.75rem auto;
+  padding: 2rem 2.25rem;
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: var(--am-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
+  color: var(--am-text, #0f172a);
+  box-sizing: border-box;
 }
 
-/* Info section */
-.aboutus-info h1 {
-  font-size: 2.5rem;
-  color: #2d3a4a;
-  margin-bottom: 18px;
+.aboutus-container *,
+.aboutus-container *::before,
+.aboutus-container *::after {
+  box-sizing: border-box;
+}
+
+/* Editorial Info Section */
+.aboutus-container .aboutus-info {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.aboutus-container .aboutus-info h1 {
+  margin: 0 0 1.25rem 0;
+  font-size: 1.875rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--am-text, #0f172a);
+  text-align: center;
+  line-height: 1.25;
 }
 
-.aboutus-info h2 {
-  font-size: 1.5rem;
-  color: #3e4e63;
-  margin-top: 32px;
-  margin-bottom: 12px;
+.aboutus-container .aboutus-info h2 {
+  margin: 2rem 0 0.75rem 0;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--am-border, #e5e7eb);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--am-text, #0f172a);
+}
+
+.aboutus-container .aboutus-info p {
+  margin: 0 0 0.875rem 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--am-text-muted, #64748b);
+}
+
+.aboutus-container .aboutus-info ul {
+  margin: 0.5rem 0 1.25rem 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.aboutus-container .aboutus-info li {
+  font-size: 0.925rem;
+  line-height: 1.6;
+  color: var(--am-text-muted, #64748b);
+}
+
+.aboutus-container .aboutus-info li strong {
+  color: var(--am-text, #0f172a);
   font-weight: 600;
 }
 
-.aboutus-info p {
-  color: #444;
-  font-size: 1.08rem;
-  margin-bottom: 16px;
-  line-height: 1.7;
-}
-
-.aboutus-info ul {
-  margin-left: 24px;
-  margin-bottom: 18px;
-}
-
-.aboutus-info li {
-  margin-bottom: 10px;
-  font-size: 1rem;
-  color: #555;
-}
-
-/* Developer section */
-.developer-section {
-  margin-top: 48px;
+/* Developer Team Section */
+.aboutus-container .developer-section {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--am-border, #e5e7eb);
   text-align: center;
 }
 
-.developer-section h2 {
-  color: #2d3a4a;
-  font-size: 1.7rem;
-  margin-bottom: 28px;
-  font-weight: 700;
+.aboutus-container .developer-section h2 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--am-text, #0f172a);
 }
 
-.developer-profiles {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 32px;
+.aboutus-container .developer-profiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 860px;
+  margin: 0 auto;
 }
 
-.developer-card {
-  background: #f7f9fc;
-  border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(60, 60, 120, 0.10);
-  padding: 24px 18px 18px 18px;
-  width: 220px;
+.aboutus-container .developer-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: transform 0.2s, box-shadow 0.2s;
+  padding: 1.5rem 1.25rem;
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: var(--am-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
+  transition: border-color 0.15s ease;
 }
 
-.developer-card:hover {
-  transform: translateY(-6px) scale(1.03);
-  box-shadow: 0 8px 32px rgba(60, 60, 120, 0.18);
+.aboutus-container .developer-card:hover {
+  border-color: var(--am-border-strong, #d1d5db);
 }
 
-.developer-image {
-  width: 90px;
-  height: 90px;
+.aboutus-container .developer-image {
+  width: 96px;
+  height: 96px;
   object-fit: cover;
+  object-position: center top;
   border-radius: 50%;
-  border: 3px solid #4b6cb7;
-  margin-bottom: 14px;
-  box-shadow: 0 2px 8px rgba(60, 60, 120, 0.10);
+  border: 1px solid var(--am-border, #e5e7eb);
+  background-color: var(--am-surface-2, #f1f5f9);
+  margin-bottom: 0.875rem;
 }
 
-.developer-card h3 {
-  font-size: 1.15rem;
-  color: #2d3a4a;
+.aboutus-container .developer-card h3 {
+  margin: 0;
+  font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 6px;
+  color: var(--am-text, #0f172a);
 }
 
-/* Responsive design */
+/* Responsive Breakpoints */
 @media (max-width: 900px) {
   .aboutus-container {
-    padding: 18px;
+    margin: 1.25rem 1rem;
+    padding: 1.5rem 1.25rem;
   }
-  .developer-profiles {
-    gap: 18px;
-  }
-  .developer-card {
-    width: 180px;
-    padding: 16px 10px 12px 10px;
+
+  .aboutus-container .developer-profiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
   }
 }
 
 @media (max-width: 600px) {
   .aboutus-container {
-    padding: 8px;
+    margin: 1rem 0.75rem;
+    padding: 1.25rem 1rem;
   }
-  .developer-profiles {
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
+
+  .aboutus-container .aboutus-info h1 {
+    font-size: 1.5rem;
   }
-  .developer-card {
-    width: 90vw;
-    max-width: 320px;
+
+  .aboutus-container .aboutus-info h2 {
+    font-size: 1.125rem;
+  }
+
+  .aboutus-container .developer-profiles {
+    grid-template-columns: 1fr;
+    gap: 0.875rem;
+  }
+
+  .aboutus-container .developer-card {
+    padding: 1.25rem 1rem;
   }
 }

@@ -1,47 +1,150 @@
+/* Warehouse.css — Understated Slate Corporate Theme */
+
 .warehouse-container {
-    padding: 20px;
-    background-color: #f9f9f9;
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: none;
+  padding: 1.25rem 1.5rem;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--am-text, #0f172a);
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.warehouse-container *,
+.warehouse-container *::before,
+.warehouse-container *::after {
+  box-sizing: border-box;
+}
+
+.warehouse-container h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--am-text, #0f172a);
+  margin: 0 0 1rem;
+}
+
+.warehouse-container > p:not([role="alert"]) {
+  color: var(--am-text-muted, #64748b);
+  font-size: 0.875rem;
+  margin: 0.35rem 0;
+}
+
+.warehouse-container > p[role="alert"] {
+  background-color: #fef2f2;
+  color: var(--am-danger, #dc2626);
+  border: 1px solid #fecaca;
+  border-radius: var(--am-radius-sm, 5px);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0 0 1rem;
+}
+
+/* Table */
+.warehouse-container .warehouse-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  border: 1px solid var(--am-border, #e5e7eb);
+  margin: 0.25rem 0 0;
+}
+
+.warehouse-container .warehouse-table th {
+  background-color: var(--am-bg, #f6f7f9);
+  color: var(--am-text-muted, #64748b);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--am-border, #e5e7eb);
+  white-space: nowrap;
+}
+
+.warehouse-container .warehouse-table td {
+  padding: 0.625rem 0.8rem;
+  color: var(--am-text, #0f172a);
+  border-bottom: 1px solid var(--am-border, #e5e7eb);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.warehouse-container .warehouse-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.warehouse-container .warehouse-table tbody tr {
+  background-color: var(--am-surface, #ffffff);
+  transition: background-color 0.12s ease;
+}
+
+.warehouse-container .warehouse-table tbody tr:hover {
+  background-color: var(--am-bg, #f6f7f9);
+}
+
+.warehouse-container .warehouse-table tbody td[colspan] {
+  text-align: center;
+  color: var(--am-text-muted, #64748b);
+  padding: 1.25rem 0.8rem;
+}
+
+/* Pagination */
+.warehouse-container .pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 1.25rem;
+}
+
+.warehouse-container .pagination-controls button {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  background-color: var(--am-surface, #ffffff);
+  color: var(--am-text, #0f172a);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius-sm, 5px);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.warehouse-container .pagination-controls button:hover:not(:disabled) {
+  background-color: var(--am-bg, #f6f7f9);
+  color: var(--am-primary, #1d4ed8);
+  border-color: var(--am-border-strong, #d1d5db);
+}
+
+.warehouse-container .pagination-controls button.active {
+  background-color: var(--am-primary, #1d4ed8);
+  color: #ffffff;
+  border-color: var(--am-primary, #1d4ed8);
+  font-weight: 600;
+}
+
+.warehouse-container .pagination-controls button:disabled {
+  background-color: var(--am-bg, #f6f7f9);
+  color: #9ca3af;
+  border-color: var(--am-border, #e5e7eb);
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .warehouse-container {
+    padding: 1rem;
   }
-  
-  .warehouse-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 20px 0;
+
+  .warehouse-container .warehouse-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  
-  .warehouse-table th, .warehouse-table td {
-    padding: 10px;
-    text-align: center;
-    border: 1px solid #ccc;
-  }
-  
-  .warehouse-table th {
-    background-color: #e0e0e0;
-  }
-  
-  .pagination-controls {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-  }
-  
-  .pagination-controls button {
-    padding: 5px 10px;
-    margin: 0 5px;
-    border: none;
-    background-color: #007bff;
-    color: #fff;
-    cursor: pointer;
-    border-radius: 5px;
-  }
-  
-  .pagination-controls button.active {
-    font-weight: bold;
-    background-color: #0056b3;
-  }
-  
-  .pagination-controls button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-  
+}

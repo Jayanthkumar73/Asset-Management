@@ -1,36 +1,125 @@
+/* Transactions — Clean Flat Corporate UI */
+
 .transactions-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background-color: #ffffff;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem;
+  background-color: var(--am-bg, #f6f7f9);
+  color: var(--am-text, #0f172a);
+  box-sizing: border-box;
+}
+
+.transactions-container *,
+.transactions-container *::before,
+.transactions-container *::after {
+  box-sizing: border-box;
+}
+
+.transactions-container h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--am-text, #0f172a);
+  text-align: center;
+}
+
+.transactions-container .pie-chart-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 520px;
+  height: 360px;
+  padding: 1.5rem;
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: var(--am-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
+  transition: border-color 0.15s ease;
+}
+
+.transactions-container .pie-chart-container:hover {
+  border-color: var(--am-border-strong, #d1d5db);
+}
+
+.transactions-container .pie-chart-container p {
+  margin: 0;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: var(--am-text-muted, #64748b);
+  text-align: center;
+}
+
+.transactions-container .pie-chart-container p[role="alert"] {
+  padding: 0.75rem 1rem;
+  background-color: #fef2f2;
+  color: var(--am-danger, #dc2626) !important;
+  border: 1px solid #fecaca;
+  border-radius: var(--am-radius, 6px);
+}
+
+/* Summary Counts Grid matching Dashboard KPI cards */
+.transactions-container .counts-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+}
+
+.transactions-container .counts-container p {
+  margin: 0;
+  padding: 1.125rem 1.25rem;
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: var(--am-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.04));
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--am-text, #0f172a);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease;
+}
+
+.transactions-container .counts-container p:hover {
+  border-color: var(--am-border-strong, #d1d5db);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+  .transactions-container {
+    padding: 1.25rem 1rem;
+    gap: 1rem;
   }
-  
+
+  .transactions-container .counts-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .transactions-container .pie-chart-container {
+    height: 320px;
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 520px) {
   .transactions-container h2 {
-    font-size: 24px;
-    color: #333;
-    margin-bottom: 5px;
+    font-size: 1.35rem;
   }
-  
-  .transactions-container p {
-    font-size: 16px;
-    color: #666;
-    margin-bottom: 20px;
+
+  .transactions-container .counts-container {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
-  
-  .pie-chart-container {
-    width: 300px;
-    height: 300px;
+
+  .transactions-container .pie-chart-container {
+    height: 290px;
+    padding: 1rem;
   }
-  
-  .chart-legend {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 10px;
-    font-size: 14px;
-  }
-  
+}
