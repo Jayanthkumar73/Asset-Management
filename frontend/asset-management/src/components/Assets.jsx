@@ -1,90 +1,114 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { apiFetch } from "../lib/api";
 import "./Assets.css";
+
+const INITIAL_ASSET_STATE = {
+  assetType: "",
+  assetName: "",
+  assetModelId: "",
+  repairThreshold: "",
+  dealer: "",
+  quantity: "",
+  issueDate: "",
+  warrantyDate: "",
+  costPerUnit: "",
+};
+
+const formatDate = (value) => {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString();
+};
 
 const Assets = () => {
   const [view, setView] = useState("add");
   const [addedAssets, setAddedAssets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [newAsset, setNewAsset] = useState({
-    assetType: "",
-    assetName: "",
-    assetModelId: "",
-    repairThreshold: "",
-    dealer: "",
-    quantity: "",
-    issueDate: "",
-    warrantyDate: "",
-    costPerUnit: "",
-  });
+  const [error, setError] = useState(null);
+  const [formError, setFormError] = useState(null);
+  const [formSuccess, setFormSuccess] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newAsset, setNewAsset] = useState(INITIAL_ASSET_STATE);
 
-  useEffect(() => {
-    fetchAddedAssets();
-  }, []);
-
-  const fetchAddedAssets = async () => {
+  const fetchAddedAssets = useCallback(async (signal) => {
     setLoading(true);
+    setError(null);
     try {
-      const response = await fetch("https://asset-management-1-0mj8.onrender.com/api/assets");
-      if (!response.ok) {
-        throw new Error(`Failed to fetch assets: ${response.status} ${response.statusText}`);
+      const data = await apiFetch("/api/assets", signal ? { signal } : {});
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected response format from server.");
       }
-      const data = await response.json();
-      console.log("Fetched assets:", data);
       setAddedAssets(data);
-    } catch (error) {
-      console.error("❌ Error fetching assets:", error);
+    } catch (err) {
+      if (err.name === "AbortError") return;
+      setError(err.message || "Failed to fetch assets.");
       setAddedAssets([]);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
-  };
-  
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchAddedAssets(controller.signal);
+    return () => controller.abort();
+  }, [fetchAddedAssets]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setNewAsset({ ...newAsset, [name]: value });
+    setNewAsset((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAddAsset = async () => {
-    const isFormValid = Object.values(newAsset).every((value) => value.trim !== "" && value !== "");
+  const handleAddAsset = async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    setFormError(null);
+    setFormSuccess(null);
+
+    const isFormValid = Object.values(newAsset).every(
+      (value) => String(value).trim() !== ""
+    );
     if (!isFormValid) {
-      alert("Please fill out all fields.");
+      setFormError("Please fill out all fields.");
       return;
     }
-  
-    try {
-      const response = await fetch("https://asset-management-1-0mj8.onrender.com/api/assets/add", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(newAsset),
-      });
-  
-      if (response.ok) {
-        await response.json();
-        // Refresh the assets list
-        fetchAddedAssets();
-        
-        // Reset the form
-        setNewAsset({
-          assetType: "",
-          assetName: "",
-          assetModelId: "",
-          repairThreshold: "",
-          dealer: "",
-          quantity: "",
-          issueDate: "",
-          warrantyDate: "",
-          costPerUnit: "",
-        });
-        alert("✅ Asset added successfully!");
-      } else {
-        throw new Error("Failed to add asset.");
+
+    const numericFields = ["repairThreshold", "quantity", "costPerUnit"];
+    for (const field of numericFields) {
+      const num = Number(newAsset[field]);
+      if (!Number.isFinite(num) || num < 0) {
+        setFormError(`Please enter a valid non-negative number for ${field}.`);
+        return;
       }
-    } catch (error) {
-      console.error("❌ Error adding asset:", error);
-      alert("Failed to add asset. Please try again.");
+    }
+
+    const payload = {
+      ...newAsset,
+      assetType: newAsset.assetType.trim(),
+      assetName: newAsset.assetName.trim(),
+      assetModelId: newAsset.assetModelId.trim(),
+      dealer: newAsset.dealer.trim(),
+      repairThreshold: Number(newAsset.repairThreshold),
+      quantity: Number(newAsset.quantity),
+      costPerUnit: Number(newAsset.costPerUnit),
+    };
+
+    setIsSubmitting(true);
+    try {
+      await apiFetch("/api/assets/add", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      await fetchAddedAssets();
+      setNewAsset(INITIAL_ASSET_STATE);
+      setFormSuccess("Asset added successfully!");
+    } catch (err) {
+      setFormError(err.message || "Failed to add asset. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -102,12 +126,11 @@ const Assets = () => {
           className={view === "display" ? "active" : ""}
           onClick={() => {
             setView("display");
-            fetchAddedAssets(); // Refresh data when switching to display view
+            fetchAddedAssets();
           }}
         >
           Display Assets
         </button>
-        
       </div>
 
       {/* Main Content */}
@@ -115,7 +138,9 @@ const Assets = () => {
         {view === "add" && (
           <div className="add-asset-form">
             <h2>Add New Asset</h2>
-            <form>
+            {formError && <p className="form-error" role="alert">{formError}</p>}
+            {formSuccess && <p className="form-success" role="status">{formSuccess}</p>}
+            <form onSubmit={handleAddAsset}>
               <label>
                 Asset Type:
                 <input
@@ -151,6 +176,7 @@ const Assets = () => {
                 <input
                   type="number"
                   name="repairThreshold"
+                  min="0"
                   value={newAsset.repairThreshold}
                   onChange={handleInputChange}
                   required
@@ -171,6 +197,7 @@ const Assets = () => {
                 <input
                   type="number"
                   name="quantity"
+                  min="0"
                   value={newAsset.quantity}
                   onChange={handleInputChange}
                   required
@@ -201,14 +228,16 @@ const Assets = () => {
                 <input
                   type="number"
                   name="costPerUnit"
+                  min="0"
+                  step="any"
                   value={newAsset.costPerUnit}
                   onChange={handleInputChange}
                   required
                 />
               </label>
 
-              <button type="button" onClick={handleAddAsset}>
-                Add Asset
+              <button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Adding..." : "Add Asset"}
               </button>
             </form>
           </div>
@@ -219,44 +248,46 @@ const Assets = () => {
             <h2>Added Assets: {addedAssets.length}</h2>
             {loading ? (
               <p>Loading assets...</p>
+            ) : error ? (
+              <p className="form-error" role="alert">{error}</p>
             ) : addedAssets.length === 0 ? (
               <p>No assets found. Add some assets first.</p>
             ) : (
-              <table>
-                <thead>
-                  <tr>
-                    <th>Asset Type</th>
-                    <th>Asset Name</th>
-                    <th>Model ID</th>
-                    <th>Repair Threshold</th>
-                    <th>Dealer</th>
-                    <th>Quantity</th>
-                    <th>Issue Date</th>
-                    <th>Warranty Date</th>
-                    <th>Cost Per Unit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {addedAssets.map((asset) => (
-                    <tr key={asset._id}>
-                      <td>{asset.assetType}</td>
-                      <td>{asset.assetName}</td>
-                      <td>{asset.assetModelId}</td>
-                      <td>{asset.repairThreshold}</td>
-                      <td>{asset.dealer}</td>
-                      <td>{asset.quantity}</td>
-                      <td>{asset.issueDate ? new Date(asset.issueDate).toLocaleDateString() : 'N/A'}</td>
-                      <td>{asset.warrantyDate ? new Date(asset.warrantyDate).toLocaleDateString() : 'N/A'}</td>
-                      <td>{asset.costPerUnit}</td>
+              <div className="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset Type</th>
+                      <th>Asset Name</th>
+                      <th>Model ID</th>
+                      <th>Repair Threshold</th>
+                      <th>Dealer</th>
+                      <th>Quantity</th>
+                      <th>Issue Date</th>
+                      <th>Warranty Date</th>
+                      <th>Cost Per Unit</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {addedAssets.map((asset) => (
+                      <tr key={asset._id || asset.assetModelId}>
+                        <td>{asset.assetType}</td>
+                        <td>{asset.assetName}</td>
+                        <td>{asset.assetModelId}</td>
+                        <td>{asset.repairThreshold}</td>
+                        <td>{asset.dealer}</td>
+                        <td>{asset.quantity}</td>
+                        <td>{formatDate(asset.issueDate)}</td>
+                        <td>{formatDate(asset.warrantyDate)}</td>
+                        <td>{asset.costPerUnit}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         )}
-        
-      
       </div>
     </div>
   );

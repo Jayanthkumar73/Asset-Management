@@ -3,11 +3,9 @@ import './AboutUs.css';
 import YashImage from '../assets/yaswanth_image.jpg';
 import raviimage from '../assets/ravi1.jpg';
 import SplitText from "./SplitText";
-
-const handleAnimationComplete = () => {
-  console.log('All letters have animated!');
-};
 import jayanth from '../assets/jayanth.jpg';
+
+const handleAnimationComplete = () => {};
 const Aboutus = () => (
   <div className="aboutus-container">
     <div className="aboutus-info">
@@ -82,7 +80,7 @@ const Aboutus = () => (
         <div className="developer-card">
           <img
             src={jayanth}
-            alt="Developer 1"
+            alt="Portrait of Jayanth"
             className="developer-image"
           />
           <h3>Jayanth</h3>
@@ -93,7 +91,7 @@ const Aboutus = () => (
         <div className="developer-card">
           <img
             src={raviimage}
-            alt="Developer 2"
+            alt="Portrait of Ravi reddy"
             className="developer-image"
           />
           <h3>Ravi reddy</h3>
@@ -104,7 +102,7 @@ const Aboutus = () => (
         <div className="developer-card">
           <img
             src={YashImage}
-            alt="Developer 3"
+            alt="Portrait of Yaswanth Sai Mannem"
             className="developer-image"
           />
           <h3>Yaswanth Sai Mannem</h3>

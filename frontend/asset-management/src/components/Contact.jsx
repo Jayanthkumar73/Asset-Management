@@ -1,117 +1,145 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { apiFetch } from "../lib/api";
 import "./Contact.css";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const getBotResponse = (message) => {
+  const lowerMessage = message.toLowerCase();
+
+  if (lowerMessage.includes("price")) {
+    return "Our pricing details can be found on the Pricing page.";
+  } else if (lowerMessage.includes("hours")) {
+    return "We are available Monday to Friday, 9 AM to 6 PM.";
+  } else if (lowerMessage.includes("support")) {
+    return "Our support team will get back to you shortly!";
+  } else {
+    return "I'm not sure, but I'm here to help! Can you elaborate?";
+  }
+};
 
 const ContactUs = () => {
   const [formVisible, setFormVisible] = useState(false);
-  const [helpChatVisible, setHelpChatVisible] = useState(false);  // For the chatbox
-  const [showAboutUs, setShowAboutUs] = useState(false);  // For the About Us section
+  const [helpChatVisible, setHelpChatVisible] = useState(false);
+  const [showAboutUs, setShowAboutUs] = useState(false);
   const [contactForm, setContactForm] = useState({
     name: "",
     email: "",
     address: "",
     helpRequest: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const [formSuccess, setFormSuccess] = useState(null);
   const [chatMessages, setChatMessages] = useState([
-    { user: false, text: "How can I help you today?" },  // initial message
+    { id: "msg-init", user: false, text: "How can I help you today?" },
   ]);
   const [userInput, setUserInput] = useState("");
 
-  // Toggle visibility of the form
+  const nextMsgIdRef = useRef(1);
+  const timersRef = useRef([]);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timerId) => clearTimeout(timerId));
+      timers.length = 0;
+    };
+  }, []);
+
   const toggleFormVisibility = () => {
-    setFormVisible(!formVisible);
+    setFormVisible((prev) => !prev);
+    setFormError(null);
   };
 
-  // Toggle visibility of the help chatbox
   const toggleHelpChat = () => {
-    setHelpChatVisible(!helpChatVisible);
+    setHelpChatVisible((prev) => !prev);
   };
 
-  // Toggle visibility of the About Us section
   const toggleAboutUs = () => {
-    setShowAboutUs(!showAboutUs);
+    setShowAboutUs((prev) => !prev);
   };
 
-  // Handle form input changes
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setContactForm({ ...contactForm, [name]: value });
+    setContactForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle user message input in chat
   const handleUserInputChange = (e) => {
     setUserInput(e.target.value);
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
-    try {
-      // Check if the server is running
-      const response = await fetch("https://asset-management-1-0mj8.onrender.com/contacts", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(contactForm),
-      });
-  
-      if (response.ok) {
-        alert("Contact information submitted successfully!");
-        setContactForm({
-          name: "",
-          email: "",
-          address: "",
-          helpRequest: "",
-        });
-        setFormVisible(false); // Hide the form after successful submission
-      } else {
-        const errorData = await response.json();
-        alert(`Error submitting form: ${errorData.error || 'Unknown error'}`);
-       
+    if (isSubmitting) return;
 
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      alert("Error connecting to server. Please ensure the backend server is running on port 5000.");
+    setFormError(null);
+    setFormSuccess(null);
+
+    const payload = {
+      name: contactForm.name.trim(),
+      email: contactForm.email.trim(),
+      address: contactForm.address.trim(),
+      helpRequest: contactForm.helpRequest.trim(),
+    };
+
+    if (!payload.name || !payload.email || !payload.address || !payload.helpRequest) {
+      setFormError("Please fill out all required fields.");
+      return;
     }
-  }
 
-  // Handle the sending of a message in the help chat
-  const handleSendMessage = () => {
-    if (userInput.trim() !== "") {
-      // Add the user's message to chat history
-      setChatMessages([
-        ...chatMessages,
-        { user: true, text: userInput },
-      ]);
+    if (!EMAIL_REGEX.test(payload.email)) {
+      setFormError("Please enter a valid email address.");
+      return;
+    }
 
-      // Simulate a response (could be expanded to include a real bot or recommendations)
-      setTimeout(() => {
-        const botResponse = getBotResponse(userInput);
-        setChatMessages((prevMessages) => [
-          ...prevMessages,
-          { user: false, text: botResponse },
-        ]);
-      }, 1000); // Simulate a delay for bot response
-      setUserInput(""); // Reset input field
+    setIsSubmitting(true);
+    try {
+      await apiFetch("/contacts", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      setFormSuccess("Contact information submitted successfully!");
+      setContactForm({
+        name: "",
+        email: "",
+        address: "",
+        helpRequest: "",
+      });
+      setFormVisible(false);
+    } catch (error) {
+      setFormError(error.message || "Error submitting form. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  // Simple function to simulate bot responses
-  const getBotResponse = (message) => {
-    const lowerMessage = message.toLowerCase();
+  const handleSendMessage = () => {
+    const trimmed = userInput.trim();
+    if (trimmed === "") return;
 
-    // Example responses
-    if (lowerMessage.includes("price")) {
-      return "Our pricing details can be found on the Pricing page.";
-    } else if (lowerMessage.includes("hours")) {
-      return "We are available Monday to Friday, 9 AM to 6 PM.";
-    } else if (lowerMessage.includes("support")) {
-      return "Our support team will get back to you shortly!";
-    } else {
-      return "I'm not sure, but I'm here to help! Can you elaborate?";
+    const userMsgId = `msg-${nextMsgIdRef.current++}`;
+    setChatMessages((prev) => [
+      ...prev,
+      { id: userMsgId, user: true, text: trimmed },
+    ]);
+    setUserInput("");
+
+    const botMsgId = `msg-${nextMsgIdRef.current++}`;
+    const timerId = setTimeout(() => {
+      const botResponse = getBotResponse(trimmed);
+      setChatMessages((prev) => [
+        ...prev,
+        { id: botMsgId, user: false, text: botResponse },
+      ]);
+    }, 1000);
+    timersRef.current.push(timerId);
+  };
+
+  const handleChatKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSendMessage();
     }
   };
 
@@ -160,10 +188,21 @@ const ContactUs = () => {
         </div>
       </div>
 
+      {formSuccess && (
+        <div className="contact-form-success" role="status">
+          {formSuccess}
+        </div>
+      )}
+
       {/* Contact Form */}
       {formVisible && (
         <div className="contact-form">
           <h3>Contact Sales</h3>
+          {formError && (
+            <div className="contact-form-error" role="alert">
+              {formError}
+            </div>
+          )}
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="name">Name</label>
@@ -212,8 +251,8 @@ const ContactUs = () => {
               />
             </div>
 
-            <button type="submit" className="submit-button">
-              Submit
+            <button type="submit" className="submit-button" disabled={isSubmitting}>
+              {isSubmitting ? "Submitting..." : "Submit"}
             </button>
           </form>
         </div>
@@ -227,9 +266,9 @@ const ContactUs = () => {
             <button onClick={toggleHelpChat} className="close-chat">X</button>
           </div>
           <div className="chat-box">
-            {chatMessages.map((message, index) => (
+            {chatMessages.map((message) => (
               <div
-                key={index}
+                key={message.id}
                 className={`chat-message ${message.user ? "user" : "bot"}`}
               >
                 <p>{message.text}</p>
@@ -241,6 +280,7 @@ const ContactUs = () => {
               type="text"
               value={userInput}
               onChange={handleUserInputChange}
+              onKeyDown={handleChatKeyDown}
               placeholder="Type your message..."
             />
             <button onClick={handleSendMessage}>Send</button>

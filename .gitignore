@@ -1,2 +1,17 @@
 .gitattributes
 # This file is used to define attributes for pathnames.
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies & build output
+node_modules/
+dist/
+build/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

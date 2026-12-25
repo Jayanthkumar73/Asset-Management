@@ -1,17 +1,44 @@
 const express = require("express");
-const router = express.Router();
 const AssetService = require("../models/Asset-service");
-const { ObjectId } = require("mongodb"); // make sure correct path
+const Dealer = require("../models/Dealers");
+const { sendError } = require("../middleware/security");
 
-// Add new asset
+const router = express.Router();
+
+const parsePagination = (query) => {
+  const rawPage = Number.parseInt(query.page, 10);
+  const rawLimit = Number.parseInt(query.limit, 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 500) : 100;
+  return { limit, skip: (page - 1) * limit };
+};
+
+const toTrimmedString = (value) => (typeof value === "string" ? value.trim() : "");
+
+const parseValidDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+// Add new asset service record
 router.post("/add", async (req, res) => {
   try {
-    console.log("📥 Received asset data:", req.body);
+    const assetName = toTrimmedString(req.body?.assetName);
+    const assetType = toTrimmedString(req.body?.assetType);
+    const assetModelId = toTrimmedString(req.body?.assetModelId);
+    const dealer = toTrimmedString(req.body?.dealer);
+    const warrantyDate = parseValidDate(req.body?.warrantyDate);
+    const repairSentDate = parseValidDate(req.body?.repairSentDate);
 
-    // Validate request body
-    const { assetName, assetType, assetModelId, dealer, warrantyDate, repairSentDate } = req.body;
-    if (!assetName || !assetType || !assetModelId || !dealer || !warrantyDate || !repairSentDate) {
-      return res.status(400).json({ error: "❗ All fields are required." });
+    if (!assetName || !assetType || !assetModelId || !dealer) {
+      return res.status(400).json({ error: "All fields are required" });
+    }
+
+    if (!warrantyDate || !repairSentDate) {
+      return res.status(400).json({
+        error: "warrantyDate and repairSentDate must be valid dates",
+      });
     }
 
     const newAsset = new AssetService({
@@ -20,83 +47,76 @@ router.post("/add", async (req, res) => {
       assetModelId,
       dealer,
       warrantyDate,
-      repairSentDate
+      repairSentDate,
     });
 
     const savedAsset = await newAsset.save();
-
-    console.log("✅ Asset saved:", savedAsset);
-    res.status(201).json({ message: "✅ Asset service added successfully!", asset: savedAsset });
-
+    return res.status(201).json({
+      message: "Asset service added successfully",
+      asset: savedAsset,
+    });
   } catch (error) {
-    console.error("❌ Error adding asset:", error);
-    if (error.code === 11000) {
-      res.status(409).json({ error: "❗ Duplicate assetName detected.", details: error.keyValue });
-    } else {
-      res.status(500).json({ error: "❌ Failed to add asset", details: error.message });
-    }
+    return sendError(res, error, "Failed to add asset service");
   }
 });
-// ➤ Fetch all asset services
-// Example using Express.js
-// routes/assetService.js or wherever your route is defined
+
+// Delete asset service record by assetModelId
 router.delete("/model/:assetModelId", async (req, res) => {
-  const { assetModelId } = req.params;
+  const assetModelId = toTrimmedString(req.params.assetModelId);
+  if (!assetModelId || assetModelId.length > 120) {
+    return res.status(400).json({ error: "Invalid assetModelId" });
+  }
 
   try {
-    console.log("🔍 Deleting asset with assetModelId:", assetModelId);
-
     const result = await AssetService.deleteOne({ assetModelId });
-
     if (result.deletedCount === 0) {
-      return res.status(404).send("Asset not found with given assetModelId");
+      return res.status(404).json({ error: "Asset not found with given assetModelId" });
     }
 
-    res.status(200).json({ message: "✅ Asset deleted based on assetModelId" });
+    return res.status(200).json({ message: "Asset deleted based on assetModelId" });
   } catch (err) {
-    console.error("❌ Error deleting asset by assetModelId:", err);
-    res.status(500).send("Server error");
+    return sendError(res, err, "Failed to delete asset service");
   }
 });
 
-
-// Get combined asset + dealer data
+// Get combined asset service + dealer data
 router.get("/newassetservice", async (req, res) => {
   try {
-    const assets = await AssetService.find();
-    const dealers = await Dealer.find();
+    const { limit, skip } = parsePagination(req.query);
+    const [assets, dealers] = await Promise.all([
+      AssetService.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Dealer.find().lean(),
+    ]);
+
+    const dealerMap = new Map();
+    for (const d of dealers) {
+      if (d.dealerName && !dealerMap.has(d.dealerName)) {
+        dealerMap.set(d.dealerName, d);
+      }
+    }
 
     const enrichedAssets = assets.map((asset) => {
-      const matchedDealer = dealers.find(d => d.dealerName === asset.dealer);
-
+      const matchedDealer = dealerMap.get(asset.dealer);
       return {
         id: asset._id,
         assetName: asset.assetName,
         assetType: asset.assetType,
         assetModelId: asset.assetModelId,
-        warrantyDate: asset.warrantyDate?.toISOString().split("T")[0],
-        repairSentDate: asset.repairSentDate?.toISOString().split("T")[0],
-        repairCount: asset.repairCount || 0,
-        repairThreshold: asset.repairThreshold || 3,
+        warrantyDate: asset.warrantyDate ? new Date(asset.warrantyDate).toISOString().split("T")[0] : null,
+        repairSentDate: asset.repairSentDate ? new Date(asset.repairSentDate).toISOString().split("T")[0] : null,
         dealer: asset.dealer,
         dealerId: matchedDealer ? matchedDealer.dealerId : "N/A",
-        entryDate: matchedDealer?.entryDate?.toISOString().split("T")[0] || "N/A",
-        description: asset.description || "",
-        repairDate: asset.repairDate || null
+        entryDate: matchedDealer?.entryDate
+          ? new Date(matchedDealer.entryDate).toISOString().split("T")[0]
+          : "N/A",
       };
     });
-    console.log(enrichedAssets)
-    res.status(200).json(enrichedAssets);
-   
+
+    return res.status(200).json(enrichedAssets);
   } catch (error) {
-    console.error("❌ Error in GET /assetservice:", error);
-    res.status(500).json({ error: "Failed to fetch asset data" });
+    console.error("Error in GET /newassetservice:", error.message);
+    return sendError(res, error, "Failed to fetch asset service data");
   }
 });
-
-
-
-
-
 
 module.exports = router;

@@ -7,6 +7,7 @@ import {
   Legend,
   ResponsiveContainer
 } from 'recharts';
+import { apiFetch } from '../lib/api';
 import './Dashboard.css';
 
 const Dashboard = () => {
@@ -16,27 +17,48 @@ const Dashboard = () => {
     usersLoggedIn: 0,
     dealers: 0,
   });
-
   const [recentActivity, setRecentActivity] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Fetch overview stats
-    fetch("https://asset-management-1-0mj8.onrender.com/overview")
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("📊 Overview data:", data);
-        setOverview(data);
-      })
-      .catch((error) => console.error("❌ Error fetching overview:", error));
+    const controller = new AbortController();
 
-    // Fetch recent asset activity
-    fetch("https://asset-management-1-0mj8.onrender.com/recentActivity")
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("📝 Recent activity:", data);
-        setRecentActivity(data);
-      })
-      .catch((error) => console.error("❌ Error fetching recent activity:", error));
+    const loadDashboard = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [overviewData, activityData] = await Promise.all([
+          apiFetch('/overview', { signal: controller.signal }),
+          apiFetch('/recentActivity', { signal: controller.signal }),
+        ]);
+
+        if (overviewData && typeof overviewData === 'object') {
+          setOverview({
+            overallAssets: Number(overviewData.overallAssets ?? overviewData.totalAssets) || 0,
+            availableAssets: Number(overviewData.availableAssets) || 0,
+            usersLoggedIn: Number(overviewData.usersLoggedIn) || 0,
+            dealers: Number(overviewData.dealers) || 0,
+          });
+        }
+
+        if (Array.isArray(activityData)) {
+          setRecentActivity(activityData);
+        } else {
+          setRecentActivity([]);
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        setError(err.message || 'Failed to load dashboard data.');
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDashboard();
+    return () => controller.abort();
   }, []);
 
   const pieData = [
@@ -47,15 +69,32 @@ const Dashboard = () => {
 
   const costData = recentActivity.map((item) => ({
     name: item.product,
-    value: item.total,
+    value: Number(item.total) || 0,
   }));
 
-  const totalAssetCost = recentActivity.reduce((acc, item) => acc + item.total, 0);
+  const totalAssetCost = recentActivity.reduce(
+    (acc, item) => acc + (Number(item.total) || 0),
+    0
+  );
 
   const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#a4de6c', '#d0ed57'];
 
+  if (loading) {
+    return (
+      <div className="dashboard">
+        <p>Loading dashboard...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard">
+      {error && (
+        <div className="dashboard-error" role="alert">
+          {error}
+        </div>
+      )}
+
       {/* Overview Cards */}
       <div className="overview-cards">
         <div className="card">
@@ -107,8 +146,8 @@ const Dashboard = () => {
                   <td>{item.product}</td>
                   <td>{item.quantity}</td>
                   <td>{item.brand}</td>
-                  <td>₹{item.rate}</td>
-                  <td>₹{item.total}</td>
+                  <td>₹{Number(item.rate) || 0}</td>
+                  <td>₹{Number(item.total) || 0}</td>
                 </tr>
               ))
             )}
@@ -133,7 +172,7 @@ const Dashboard = () => {
                 label
               >
                 {pieData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${entry.name}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip />
@@ -157,7 +196,7 @@ const Dashboard = () => {
                 label
               >
                 {costData.map((entry, index) => (
-                  <Cell key={`cell-cost-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-cost-${entry.name}-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip />

@@ -1,5 +1,4 @@
 import React from "react";
-import "./HeroSection.css";
 
 const HeroSection = () => (
   <header className="hero-section">
