@@ -1,96 +1,267 @@
-/* Styling for the upcoming-assets container */
+/* Upcoming.css — Understated Slate Corporate Theme */
+
 .upcoming-assets {
-    background-color: #e7f3fc;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: none;
+  padding: 1.25rem 1.5rem;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--am-text, #0f172a);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.upcoming-assets *,
+.upcoming-assets *::before,
+.upcoming-assets *::after {
+  box-sizing: border-box;
+}
+
+.upcoming-assets h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--am-text, #0f172a);
+  margin: 0 0 1rem;
+}
+
+/* Top Action Buttons */
+.upcoming-assets .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.upcoming-assets .buttons button {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--am-radius-sm, 5px);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.upcoming-assets .buttons button:first-child {
+  background-color: var(--am-primary, #1d4ed8);
+  color: #ffffff;
+}
+
+.upcoming-assets .buttons button:first-child:hover:not(:disabled) {
+  background-color: var(--am-primary-hover, #1e40af);
+}
+
+.upcoming-assets .buttons button:last-child {
+  background-color: var(--am-surface, #ffffff);
+  color: var(--am-text, #0f172a);
+  border-color: var(--am-border-strong, #d1d5db);
+}
+
+.upcoming-assets .buttons button:last-child:hover:not(:disabled) {
+  background-color: var(--am-bg, #f6f7f9);
+  color: var(--am-primary, #1d4ed8);
+  border-color: var(--am-border-strong, #d1d5db);
+}
+
+.upcoming-assets .buttons button:disabled {
+  background-color: var(--am-bg, #f6f7f9);
+  color: #9ca3af;
+  border-color: var(--am-border, #e5e7eb);
+  cursor: not-allowed;
+}
+
+/* Alerts & Status Text */
+.upcoming-assets > p[role="alert"] {
+  background-color: #fef2f2;
+  color: var(--am-danger, #dc2626);
+  border: 1px solid #fecaca;
+  border-radius: var(--am-radius-sm, 5px);
+  padding: 0.65rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0 0 1rem;
+}
+
+.upcoming-assets > p:not([role="alert"]) {
+  color: var(--am-text-muted, #64748b);
+  font-size: 0.875rem;
+  margin: 0.35rem 0;
+}
+
+/* Form Card */
+.upcoming-assets .asset-form {
+  background-color: var(--am-surface, #ffffff);
+  border: 1px solid var(--am-border, #e5e7eb);
+  border-radius: var(--am-radius, 6px);
+  box-shadow: none;
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 500px;
+}
+
+.upcoming-assets .asset-form h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--am-text, #0f172a);
+  margin: 0 0 1rem;
+}
+
+.upcoming-assets .asset-form label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--am-text, #0f172a);
+  margin-bottom: 0.875rem;
+}
+
+.upcoming-assets .asset-form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.7rem;
+  background-color: var(--am-surface, #ffffff);
+  color: var(--am-text, #0f172a);
+  border: 1px solid var(--am-border-strong, #d1d5db);
+  border-radius: var(--am-radius-sm, 5px);
+  font-size: 0.875rem;
+  transition: border-color 0.15s ease;
+}
+
+.upcoming-assets .asset-form input:focus {
+  outline: none;
+  border-color: var(--am-primary, #1d4ed8);
+}
+
+.upcoming-assets .asset-form button {
+  width: calc(50% - 0.3rem);
+  padding: 0.55rem 0.9rem;
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--am-radius-sm, 5px);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.upcoming-assets .asset-form button[type="submit"] {
+  background-color: var(--am-primary, #1d4ed8);
+  color: #ffffff;
+  margin-right: 0.6rem;
+}
+
+.upcoming-assets .asset-form button[type="submit"]:hover:not(:disabled) {
+  background-color: var(--am-primary-hover, #1e40af);
+}
+
+.upcoming-assets .asset-form button[type="button"] {
+  background-color: var(--am-surface, #ffffff);
+  color: var(--am-danger, #dc2626);
+  border-color: #fecaca;
+}
+
+.upcoming-assets .asset-form button[type="button"]:hover:not(:disabled) {
+  background-color: #fef2f2;
+  border-color: var(--am-danger, #dc2626);
+}
+
+.upcoming-assets .asset-form button:disabled {
+  background-color: var(--am-bg, #f6f7f9);
+  color: #9ca3af;
+  border-color: var(--am-border, #e5e7eb);
+  cursor: not-allowed;
+}
+
+/* Data Table */
+.upcoming-assets table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  border: 1px solid var(--am-border, #e5e7eb);
+  margin-top: 0.25rem;
+}
+
+.upcoming-assets table th {
+  background-color: var(--am-bg, #f6f7f9);
+  color: var(--am-text-muted, #64748b);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--am-border, #e5e7eb);
+  white-space: nowrap;
+}
+
+.upcoming-assets table td {
+  padding: 0.625rem 0.75rem;
+  color: var(--am-text, #0f172a);
+  border-bottom: 1px solid var(--am-border, #e5e7eb);
+  vertical-align: middle;
+}
+
+.upcoming-assets table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.upcoming-assets table tbody tr {
+  background-color: var(--am-surface, #ffffff);
+  transition: background-color 0.12s ease;
+}
+
+.upcoming-assets table tbody tr:hover {
+  background-color: var(--am-bg, #f6f7f9);
+}
+
+.upcoming-assets table td button {
+  padding: 0.32rem 0.7rem;
+  background-color: var(--am-surface, #ffffff);
+  color: var(--am-primary, #1d4ed8);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--am-radius-sm, 5px);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.upcoming-assets table td button:hover:not(:disabled) {
+  background-color: var(--am-primary-soft, #eff6ff);
+  border-color: var(--am-primary, #1d4ed8);
+}
+
+.upcoming-assets table td button:disabled {
+  background-color: var(--am-surface-2, #f1f5f9);
+  color: var(--am-text-muted, #64748b);
+  border-color: var(--am-border, #e5e7eb);
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .upcoming-assets {
+    padding: 1rem;
   }
-  
-  /* Styling for the buttons */
-  .buttons {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+
+  .upcoming-assets .asset-form {
+    padding: 1rem;
   }
-  
-  .buttons button {
-    background-color: #7da7df;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  
-  .buttons button:hover {
-    background-color: #5c8cc4;
-  }
-  
-  /* Form container styling */
-  .asset-form {
-    background-color: white;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    width: 400px;
-  }
-  
-  .asset-form h3 {
-    text-align: center;
-    margin-bottom: 20px;
-    color: #333;
-  }
-  
-  /* Labels and input fields */
-  .asset-form label {
-    display: block;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #555;
-  }
-  
-  .asset-form input {
+
+  .upcoming-assets .asset-form button {
     width: 100%;
-    padding: 8px;
-    margin-bottom: 15px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 14px;
+    margin-right: 0;
   }
-  
-  /* Buttons inside the form */
-  .asset-form button {
-    width: calc(50% - 5px);
-    padding: 10px;
-    margin-top: 10px;
-    font-size: 14px;
-    font-weight: bold;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
+
+  .upcoming-assets table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
-  
-  .asset-form button[type="submit"] {
-    background-color: #4caf50;
-    color: white;
-  }
-  
-  .asset-form button[type="submit"]:hover {
-    background-color: #45a049;
-  }
-  
-  .asset-form button[type="button"] {
-    background-color: #f44336;
-    color: white;
-  }
-  
-  .asset-form button[type="button"]:hover {
-    background-color: #d73727;
-  }
-  
+}

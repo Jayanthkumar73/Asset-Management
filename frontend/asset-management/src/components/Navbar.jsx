@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { apiFetch, clearSession } from '../lib/api';
 import './Navbar.css';
 
@@ -19,69 +19,84 @@ const Navbar = () => {
     }
   };
 
+  const navLinkClass = ({ isActive }) =>
+    `nav-link am-nav-link${isActive ? ' active' : ''}`;
+
   return (
-    <>
-      <nav className="navbar navbar-expand-md navbar-dark bg-dark mb-4">
-        <div className="container-fluid">
-          <Link className="navbar-brand" to="/">Asset Management</Link>
-          <button
-            className="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarCollapse"
-            aria-controls="navbarCollapse"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="navbarCollapse">
-            <ul className="navbar-nav me-auto mb-2 mb-md-0">
-              <li className="nav-item">
-                <Link to="/" className="nav-link">DASHBOARD</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/assets" className="nav-link">ASSETS</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/dealers" className="nav-link">DEALERS</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/maintainence" className="nav-link">MAINTAINENCE</Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/transactions" className="nav-link">TRANSACTIONS</Link>
-              </li>
-            </ul>
-            {/* Icons Section */}
-            <ul className="navbar-nav">
-              <li className="nav-item">
-                <Link to="/contact" className="nav-link">
-                  contact us
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/aboutus" className="nav-link">
-                  About us
-                </Link>
-              </li>
-              <li className="nav-item d-flex align-items-center">
-                <button
-                  type="button"
-                  className="btn btn-outline-light btn-sm ms-md-2"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                >
-                  {loggingOut ? 'Logging out...' : 'Logout'}
-                </button>
-              </li>
-            </ul>
-          </div>
+    <nav className="navbar navbar-expand-md navbar-dark am-navbar" aria-label="Main navigation">
+      <div className="container-fluid am-navbar-inner">
+        <Link className="navbar-brand am-navbar-brand" to="/">
+          <span className="am-brand-text">Asset Management</span>
+        </Link>
+
+        <button
+          className="navbar-toggler am-navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarCollapse"
+          aria-controls="navbarCollapse"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+
+        <div className="collapse navbar-collapse" id="navbarCollapse">
+          <ul className="navbar-nav me-auto mb-2 mb-md-0 am-nav-list">
+            <li className="nav-item">
+              <NavLink to="/" end className={navLinkClass}>
+                Dashboard
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink to="/assets" className={navLinkClass}>
+                Assets
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink to="/dealers" className={navLinkClass}>
+                Dealers
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink to="/maintainence" className={navLinkClass}>
+                Maintenance
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink to="/transactions" className={navLinkClass}>
+                Transactions
+              </NavLink>
+            </li>
+          </ul>
+
+          <ul className="navbar-nav align-items-md-center am-nav-utility">
+            <li className="nav-item">
+              <NavLink to="/contact" className={navLinkClass}>
+                Contact
+              </NavLink>
+            </li>
+            <li className="nav-item">
+              <NavLink to="/aboutus" className={navLinkClass}>
+                About
+              </NavLink>
+            </li>
+            <li className="nav-item am-nav-divider" aria-hidden="true" />
+            <li className="nav-item d-flex align-items-center">
+              <button
+                type="button"
+                className="am-logout-btn"
+                onClick={handleLogout}
+                disabled={loggingOut}
+              >
+                {loggingOut ? 'Logging out...' : 'Logout'}
+              </button>
+            </li>
+          </ul>
         </div>
-      </nav>
-    </>
+      </div>
+    </nav>
   );
 };
 
 export default Navbar;
-
