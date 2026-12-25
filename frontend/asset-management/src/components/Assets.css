@@ -1,6 +1,6 @@
 .asset-management-container {
     display: flex;
-    height: 100vh;
+    min-height: 100vh;
     background-color: #f0f4fc;
     font-family: Arial, sans-serif;
   }
@@ -87,6 +87,11 @@
     background-color: #0056b3;
   }
   
+  .display-assets .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
   .display-assets table {
     width: 100%;
     border-collapse: collapse;

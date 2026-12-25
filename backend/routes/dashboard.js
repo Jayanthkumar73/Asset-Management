@@ -1,81 +1,61 @@
-// backend/routes/dashboard.js
-const express = require('express');
+const express = require("express");
+const Asset = require("../models/Asset");
+const Warehouse = require("../models/warehouse");
+const AssetService = require("../models/Asset-service");
+const Dealer = require("../models/Dealers");
+const { sendError } = require("../middleware/security");
+
 const router = express.Router();
-const Asset = require('../models/Asset');
-const Warehouse = require('../models/Upcoming'); // Adjust path if needed
-const Dealer = require('../models/Dealers');
 
 // GET /overview
-router.get('/overview', async (req, res) => {
+router.get("/overview", async (req, res) => {
   try {
-    const totalAssets = await Asset.countDocuments();
-    const availableAssets = await Warehouse.countDocuments({ status: 'available' });
-    const totalDealers = await Dealer.countDocuments();
+    const [totalAssets, availableAssets, repairAssets, totalDealers] = await Promise.all([
+      Asset.countDocuments(),
+      Warehouse.countDocuments(),
+      AssetService.countDocuments(),
+      Dealer.countDocuments(),
+    ]);
 
-    const usersLoggedIn = Math.floor(Math.random() * 20) + 1;
-    const repairAssets = totalAssets - availableAssets;
-
-    res.json({
+    return res.json({
+      totalAssets,
       overallAssets: totalAssets,
       availableAssets,
       repairAssets,
-      usersLoggedIn,
-      dealers: totalDealers
+      usersLoggedIn: 1,
+      dealers: totalDealers,
     });
   } catch (error) {
-    res.status(500).json({ error: 'Error fetching overview' });
+    return sendError(res, error, "Error fetching overview");
   }
 });
 
 // GET /recentActivity
-router.get('/recentActivity', async (req, res) => {
+router.get("/recentActivity", async (req, res) => {
   try {
-    const assets = await Asset.find().sort({ createdAt: -1 }).limit(20);
+    const rawLimit = Number.parseInt(req.query.limit, 10);
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 50) : 50;
 
-    const activity = assets.map(asset => {
-        console.log('Asset:', asset.assetName, 'Qty:', asset.quantity, 'Cost:', asset.costPerUnit);
-      
-        return {
-          id: asset._id,
-          company: 'SRM University',
-          product: asset.assetName || 'N/A',
-          quantity: asset.quantity ?? 0,
-          brand: asset.assetModelId || 'N/A',
-          rate: asset.costPerUnit ?? 0,
-          total: (asset.quantity ?? 0) * (asset.costPerUnit ?? 0)
-        };
-      });
+    const assets = await Asset.find().sort({ createdAt: -1 }).limit(limit).lean();
+    const defaultOrg = process.env.ORG_NAME || "Asset Management";
 
+    const activity = assets.map((asset) => {
+      const quantity = asset.quantity ?? 0;
+      const rate = asset.costPerUnit ?? 0;
+      return {
+        id: asset._id,
+        company: asset.company || defaultOrg,
+        product: asset.assetName || "N/A",
+        quantity,
+        brand: asset.assetModelId || "N/A",
+        rate,
+        total: quantity * rate,
+      };
+    });
 
-// // GET /recentActivity
-// router.get('/recentActivity', async (req, res) => {
-//     try {
-//       const assets = await Asset.find().sort({ createdAt: -1 }).limit(10);
-  
-//       const activity = assets.map(asset => ({
-//         id: asset._id,
-//         company: 'SRM University', // hardcoded placeholder
-//         product: asset.assetName || 'N/A',
-//         quantity: asset.quantity ?? 0,
-//         brand: asset.assetModelId || 'N/A',
-//         rate: asset.costPerUnit ?? 0,
-//         total: (asset.quantity ?? 0) * (asset.costPerUnit ?? 0)
-//       }));
-  
-//       res.json(activity);
-//     } catch (error) {
-//       res.status(500).json({ error: 'Error fetching recent activity' });
-//     }
-//   });
-  
-//   module.exports = router;
-
-
-      
-
-    res.json(activity);
+    return res.json(activity);
   } catch (error) {
-    res.status(500).json({ error: 'Error fetching recent activity' });
+    return sendError(res, error, "Error fetching recent activity");
   }
 });
 

@@ -5,6 +5,9 @@ import { SplitText as GSAPSplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText);
 
+const DEFAULT_FROM = { opacity: 0, y: 40 };
+const DEFAULT_TO = { opacity: 1, y: 0 };
+
 const SplitText = ({
   text,
   className = "",
@@ -12,23 +15,25 @@ const SplitText = ({
   duration = 0.6,
   ease = "power3.out",
   splitType = "chars",
-  from = { opacity: 0, y: 40 },
-  to = { opacity: 1, y: 0 },
+  from = DEFAULT_FROM,
+  to = DEFAULT_TO,
   threshold = 0.1,
   rootMargin = "-100px",
   textAlign = "center",
   onLetterAnimationComplete,
 }) => {
   const ref = useRef(null);
-  const animationCompletedRef = useRef(false);
   const scrollTriggerRef = useRef(null);
+  const onCompleteRef = useRef(onLetterAnimationComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onLetterAnimationComplete;
+  }, [onLetterAnimationComplete]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !ref.current || !text) return;
 
     const el = ref.current;
-    
-    animationCompletedRef.current = false;
 
     const absoluteLines = splitType === "lines";
     if (absoluteLines) el.style.position = "relative";
@@ -89,13 +94,12 @@ const SplitText = ({
       },
       smoothChildTiming: true,
       onComplete: () => {
-        animationCompletedRef.current = true;
         gsap.set(targets, {
           ...to,
           clearProps: "willChange",
           immediateRender: true,
         });
-        onLetterAnimationComplete?.();
+        onCompleteRef.current?.();
       },
     });
 
@@ -129,7 +133,6 @@ const SplitText = ({
     to,
     threshold,
     rootMargin,
-    onLetterAnimationComplete,
   ]);
 
   return (
@@ -141,7 +144,7 @@ const SplitText = ({
         overflow: "hidden",
         display: "inline-block",
         whiteSpace: "normal",
-        wordWrap: "break-word",
+        overflowWrap: "break-word",
       }}
     >
       {text}

@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import "./SalesCard.css";
 
 const SalesCard = () => (
   <div className="card">
@@ -9,8 +8,8 @@ const SalesCard = () => (
     </div>
     <h3>Sales</h3>
     <p>We'd love to talk about how we can work together.</p>
-    <Link to="/contact-form">
-      <button className="card-button">Contact Sales</button>
+    <Link to="/contact-form" className="card-button">
+      Contact Sales
     </Link>
   </div>
 );

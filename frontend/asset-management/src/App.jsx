@@ -9,17 +9,13 @@ import Transactions from './components/Transactions';
 import Contact from './components/Contact'; 
 import Aboutus from './components/AboutUs';
 import LoginPage from './Login';
+import { clearSession, isSessionValid } from './lib/api';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-    const expiresAt = localStorage.getItem("expiresAt");
-    const isExpired = expiresAt && new Date().getTime() > parseInt(expiresAt);
-    const isAuthenticated = localStorage.getItem("isAdminLoggedIn") === "true" && !isExpired;
-    
-    if (!isAuthenticated) {
-      localStorage.removeItem("isAdminLoggedIn");
-      localStorage.removeItem("expiresAt");
-      return <Navigate to="/login" />;
+    if (!isSessionValid()) {
+      clearSession();
+      return <Navigate to="/login" replace />;
     }
     return (
         <>
@@ -71,6 +67,7 @@ function App() {
                         <Aboutus/>
                     </ProtectedRoute>
                 } />
+                <Route path='*' element={<Navigate to="/" replace />} />
             </Routes>
         </BrowserRouter>
     );
